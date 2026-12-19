@@ -1,0 +1,17 @@
+Web page: show the full text of a request only on the server itself.
+Without this, anyone who can open the page can read every prompt and reply.
+
+diff --git a/serve/handler.py b/serve/handler.py
+index 192b613..17225de 100644
+--- a/serve/handler.py
++++ b/serve/handler.py
+@@ -450,6 +450,9 @@ def make_handler(target: Service | Router, surface=None, web_port=None, api_scri
+                     return
+                 q = parse_qs(urlsplit(self.path).query)
+                 rid = (q.get("id") or [None])[0]
++                # one request in full (its text and the reply) only for this machine; others get the list
++                if rid is not None and self.client_address[0] not in ("127.0.0.1", "::1"):
++                    return self._json(403, {"error": {"message": "request texts are shown only on the server itself"}})
+                 data = gather(router.services, rid)
+                 if rid is not None and data is None:
+                     return self._json(404, {"error": {"message": "request not found"}})

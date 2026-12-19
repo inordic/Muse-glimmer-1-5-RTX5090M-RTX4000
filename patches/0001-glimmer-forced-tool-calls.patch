@@ -1,0 +1,17 @@
+Forced tool calls for Muse Glimmer: close the open answer before the call opens.
+Without this, tool_choice "required" or a named tool comes back as plain text.
+
+diff --git a/serve/service_think.py b/serve/service_think.py
+index 0e6b863..afc2c0f 100644
+--- a/serve/service_think.py
++++ b/serve/service_think.py
+@@ -145,7 +145,8 @@ class ServiceThink:
+         else:
+             # the thinking closed itself: the call opens after the blank line the template puts
+             # before a call (or after closing an open block on a block-structured dialect)
+-            if self.dialect.thinks_in_blocks and parser.state == "content":
++            # Glimmer too: its message to the user must end before the call message opens
++            if (self.dialect.thinks_in_blocks or self.dialect.name == "museglimmer") and parser.state == "content":
+                 close_ids = self.tok.encode(self.dialect.reasoning_close, parse_special=True)
+                 close_n = len(close_ids)
+                 extra = close_ids + self.tok.encode(force, parse_special=True)

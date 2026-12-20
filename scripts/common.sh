@@ -3,7 +3,7 @@ ROOT=${ROOT:-/opt/muse-glimmer15}              # everything is installed below t
 CUDA_HOME=${CUDA_HOME:-/usr/local/cuda-13.2}
 
 BASALT_REPO=https://github.com/jesdga95/basalt
-BASALT_COMMIT=564d9fccaf18b559eab2a0870a04bf9ff126eac5      # draft PR 3307, as measured on 19 December 2026
+BASALT_COMMIT=87663dcc0c1f200f792e99454f1c41023c847bb4      # main, 19 December 2026 (0.10.0 plus later fixes), as measured on 20 December
 
 MODEL_REPO=${MODEL_REPO:-Bzzimmy/Muse-Glimmer-1.5-30B-NVFP4-Uncensored}
 MODEL_REV=${MODEL_REV:-68330ef0ef16e86511b56b780a9f02885960f5d3}

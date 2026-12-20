@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Does a forced tool call come back as a tool call? usage: forced_tools.py [URL] [tries]
 
-Without patch 0001, "named tool" and "required, one tool" gave 0 proper calls of 8. With it: 8 of 8.
-"required, not fitting" forces a tool on a message that fits none; about half of those still come back as text.
+Every case should give proper calls, except perhaps the last one: "required, not fitting" forces a tool on a message
+that fits none, and some of those can still come back as text.
 """
 import json, sys, urllib.error, urllib.request
 

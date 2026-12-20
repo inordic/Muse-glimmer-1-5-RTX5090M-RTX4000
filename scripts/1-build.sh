@@ -5,7 +5,7 @@ HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/common.sh"
 [ -e "$ROOT/app" ] && { echo "$ROOT/app exists already; move it away first"; exit 1; }
 mkdir -p "$ROOT/app" "$ROOT/home"
 cd "$ROOT/app"
-# the pull request has been rebased since, so the commit is fetched by its id and not from a branch
+# the commit is fetched by its id, so that everyone builds what we measured
 git init -q
 git fetch -q --depth 1 "$BASALT_REPO" "$BASALT_COMMIT"
 git checkout -q FETCH_HEAD

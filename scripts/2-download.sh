@@ -11,6 +11,7 @@ for e in json.load(open(sys.argv[1])):
     if e['type'] == 'file': print(e['path'], e['size'], (e.get('lfs') or {}).get('oid', '-'))" "$D.tree.json" > "$D.files.txt"
   while read -r f size oid; do
     case "$f" in *.py|*.sh|.gitattributes) continue;; esac
+    case "$f" in abliteration_edit*) continue;; esac      # not part of the model's weights, and the converter stops on it
     mkdir -p "$(dirname "$D/$f")"
     [ "$(stat -c %s "$D/$f" 2>/dev/null)" = "$size" ] ||
       for try in 1 2 3 4 5; do curl -sfL -C - --retry 3 -o "$D/$f" "https://huggingface.co/$1/resolve/$2/$f" && break; sleep 5; done

@@ -16,5 +16,5 @@ exec "$ROOT/venv/bin/python" -m serve.server --engine-bin "$ROOT/app/bin/basalt"
   --alias "${MODEL_NAME:-muse-glimmer-1-5}" --host "${HOST:-127.0.0.1}" --port "${PORT:-8080}" \
   --web-host "${PAGE_HOST:-127.0.0.1}" --web-port "${PAGE_PORT:-8088}" "${names[@]}" \
   --kv int8 --max-context "${MAX_CONTEXT:-262144}" --max-running "${MAX_RUNNING:-2}" --vision dynamic --image-remote-only \
-  --conversation-cache-mib "${CHAT_CACHE_MIB:-12288}" --conversation-cache-slots 24 \
+  --conversation-cache-mib "${CHAT_CACHE_MIB:-24576}" --conversation-cache-slots 24 \
   --reasoning-effort "${EFFORT:-low}" --fit-max-tokens --health-loading 503 --totals-file none

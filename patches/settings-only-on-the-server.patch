@@ -1,0 +1,35 @@
+Web page: show and change the server's settings only on the server itself.
+Without this, anyone on the same private network can do it from the page's Config button.
+
+--- a/serve/handler_pages.py
++++ b/serve/handler_pages.py
+@@ -235,6 +235,9 @@
+                     return self._json(200, DOCS_INDEX.read(one("path") or "", one("section")))
+             except DocsError as e:
+                 return self._json(e.status, {"error": {"message": e.message}})
++            # the settings are shown and changed only on this machine
++            if self.client_address[0] not in ("127.0.0.1", "::1"):
++                return self._json(403, {"error": {"message": "settings are available only on the server itself"}})
+             view = getattr(shared, "settings_view", None)
+             if not view:
+                 return self._json(409, {"error": {"message": "this server's settings are not known"}})
+@@ -244,6 +247,9 @@
+         def _salty_change(self, path: str, req: dict) -> None:
+             """POST /api/salty/propose {target, changes or remove}: what a change to the config file would do, with nothing written.
+             POST /api/salty/save, the same and `revision`, makes it. 409 when the file is another one by now, with the change proposed again against it."""
++            # the settings are shown and changed only on this machine
++            if self.client_address[0] not in ("127.0.0.1", "::1"):
++                return self._json(403, {"error": {"message": "settings are available only on the server itself"}})
+             editor = getattr(shared, "config_editor", None)
+             if editor is None:
+                 return self._json(409, {"error": {"message": "this server's settings are not known"}})
+@@ -282,6 +288,9 @@
+             """The console's config editor, all POSTs of the server's own page: read {revision?} gives the file as text; check {text}
+             its problems by line, or {target, changes or remove} the text a change of Salty's makes; merge {base, text, picks?} an
+             edit put on the file as it is now, or with one of Salty's changes too; save {text, revision} writes it, 409 when the file is another one by now."""
++            # the settings are shown and changed only on this machine
++            if self.client_address[0] not in ("127.0.0.1", "::1"):
++                return self._json(403, {"error": {"message": "settings are available only on the server itself"}})
+             editor = getattr(shared, "config_text", None)
+             if editor is None:
+                 return self._json(409, {"error": {"message": "this server's settings are not known"}})

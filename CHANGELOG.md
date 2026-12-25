@@ -1,5 +1,17 @@
 # Changelog
 
+## 25 December 2026
+
+Basalt main at `ddc9c0442b` (24 December) replaces `87663dcc0c`. Measurements: [22 to 25 December](results/2026-12-24.md).
+
+- Writing is faster: chat from 122 to 134 tokens per second, agent turns from 261 to 277, after 83K from 70 to 88, copying from 449 to 538. Reading 36K went from about 4,480 to 4,880.
+- Text that contains an example of a tool call is no longer run as a real call. This fault was in Basalt until after 21 December.
+- New patch: the web page's new settings editor works only on the server itself.
+- Removed: the patch for open tool settings, which Basalt has fixed. The patches no longer have numbers in their names.
+- `2-download.sh` skips one extra file in the model's repository. It is not part of the weights, and the newer converter stops when it finds it.
+- Older chats get 24 GiB of system RAM instead of 12. Lower `CHAT_CACHE_MIB` if your machine has less than 64 GB.
+- `forced_tools.py` is now part of `tool_calls.py`, which also checks the example-call fault.
+
 ## 20 December 2026
 
 Basalt main at `87663dcc0c` replaces the draft version, and two requests now run at the same time.

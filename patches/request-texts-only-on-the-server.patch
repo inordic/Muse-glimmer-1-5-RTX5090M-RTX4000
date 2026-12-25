@@ -1,11 +1,9 @@
 Web page: show the full text of a request only on the server itself.
 Without this, anyone who can open the page can read every prompt and reply.
 
-diff --git a/serve/handler.py b/serve/handler.py
-index 192b613..17225de 100644
 --- a/serve/handler.py
 +++ b/serve/handler.py
-@@ -450,6 +450,9 @@ def make_handler(target: Service | Router, surface=None, web_port=None, api_scri
+@@ -458,6 +458,9 @@
                      return
                  q = parse_qs(urlsplit(self.path).query)
                  rid = (q.get("id") or [None])[0]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Do several tool calls in one answer all arrive, and can open settings be filled in? usage: tool_calls.py [URL] [tries]
+"""Do tool calls arrive whole, all of them, and only the ones that were meant? usage: tool_calls.py [URL] [tries]
 
-With Basalt's draft support (pull request 3307, commit 564d9fccaf) only the first of several calls came through.
-"open settings" needs patch 0003 at the commit this repo builds: without it the model can only write {} there.
+Every line should be right every time. The last case is the one to watch: a file whose text contains an example of a tool
+call. Older Basalt versions (we saw it at 47f8ea32d2) lost the text and ran the example as a real call.
 """
 import json, sys, urllib.request
 
@@ -22,9 +22,17 @@ ATTRIBUTE = tool("create_attribute", "Create a list attribute", name={"type": "s
 THREE = "What are the factorials of 5, 7 and 9? Use the tool for each, and send all three calls together."
 
 
-def ask(text, tools, stream=False):
+SEARCH = tool("search_web", "Search the web", query={"type": "string"})
+WRITE = tool("write_file", "Write a text file", path={"type": "string"}, text={"type": "string"})
+LIST = tool("list_files", "List the files")
+EXAMPLE = '<atem:invoke name="list_files"></atem:invoke>'
+SAVE = f"Use write_file once to save a file notes.md. Its text must be exactly these two lines:\nExample of a tool call:\n{EXAMPLE}\nCall no other tool."
+NAMED = {"type": "function", "function": {"name": "get_weather"}}
+
+
+def ask(text, tools, stream=False, choice="auto"):
     """The tool calls of one answer, as (name, arguments)."""
-    body = {"model": "x", "max_tokens": 1500, "stream": stream, "messages": [{"role": "user", "content": text}], "tools": tools}
+    body = {"model": "x", "max_tokens": 1500, "stream": stream, "messages": [{"role": "user", "content": text}], "tools": tools, "tool_choice": choice}
     req = urllib.request.Request(URL + "/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
     raw = urllib.request.urlopen(req, timeout=180).read().decode()
     if not stream:
@@ -43,12 +51,18 @@ def ask(text, tools, stream=False):
 
 def numbers(calls): return sorted(v.get("number", 0) for _, v in calls) == [5, 7, 9]
 def cities(calls): return sorted(v.get("city", "").split(",")[0] for _, v in calls) == ["Oslo", "Rome"]
+def oslo(calls): return any(n == "get_weather" and "Oslo" in v.get("city", "") for n, v in calls)
+def example(calls): return len(calls) == 1 and calls[0][0] == "write_file" and EXAMPLE in calls[0][1].get("text", "")
 def settings(calls): return len(calls) == 1 and calls[0][1]["config"].get("values") == ["Car", "Truck"]
 
 
 for label, good, *job in [("three calls in one answer", numbers, THREE, [FACTORIAL]), ("the same, streamed", numbers, THREE, [FACTORIAL], True),
                           ("two cities", cities, "What is the weather in Oslo and in Rome right now?", [WEATHER]),
-                          ("open settings", settings, "Create the list attribute 'vehicle' with the two values Car and Truck, in that order.", [ATTRIBUTE])]:
+                          ("open settings", settings, "Create the list attribute 'vehicle' with the two values Car and Truck, in that order.", [ATTRIBUTE]),
+                          ("a tool is required", bool, "Weather in Oslo?", [WEATHER, SEARCH], False, "required"),
+                          ("one named tool", oslo, "Weather in Oslo?", [WEATHER, SEARCH], False, NAMED),
+                          ("required, fits no tool", bool, "Hi there", [WEATHER, SEARCH], False, "required"),
+                          ("a call as example text", example, SAVE, [WRITE, LIST]), ("the same, streamed", example, SAVE, [WRITE, LIST], True)]:
     got = [ask(*job) for _ in range(N)]
     wrong = next((g for g in got if not good(g)), None)
     print(f"{label:28s} right {sum(map(good, got))}/{N}" + (f"   e.g. {wrong}" if wrong is not None else ""), flush=True)
